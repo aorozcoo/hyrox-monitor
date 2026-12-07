@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "hyrox-monitor"
           git config user.email "hyrox-monitor@users.noreply.github.com"
-          git add state.json last_page.txt || true
+          git add state.json last_page.txt error_page.txt error.png || true
           git diff --cached --quiet || (git commit -m "estado" && git push)
 
       - name: Subir capturas si hubo error

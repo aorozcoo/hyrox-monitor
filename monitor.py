@@ -60,20 +60,25 @@ def save_state(state):
     STATE_FILE.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
 
 
-def click_text(page, text, timeout=15000):
-    """Busca un elemento con ese texto en la pagina y en todos sus iframes."""
-    pattern = re.compile(rf"^\s*{re.escape(text)}\s*$", re.I)
-    end = timeout / 1000
+def click_text(page, text, timeout=20000):
+    """Click en el primer elemento VISIBLE con ese texto (pagina e iframes)."""
     import time
+    pattern = re.compile(rf"^\s*{re.escape(text)}\s*$", re.I)
     t0 = time.time()
-    while time.time() - t0 < end:
+    while time.time() - t0 < timeout / 1000:
         for frame in page.frames:
             loc = frame.get_by_text(pattern)
-            if loc.count():
-                loc.first.click()
-                return
+            for i in range(loc.count()):
+                el = loc.nth(i)
+                try:
+                    if el.is_visible():
+                        el.click(timeout=5000)
+                        log(f"Clic en '{text}' OK")
+                        return
+                except Exception:
+                    continue
         page.wait_for_timeout(500)
-    raise PWTimeout(f"No encontre '{text}'")
+    raise PWTimeout(f"No encontre '{text}' visible")
 
 
 def body_text(page):
