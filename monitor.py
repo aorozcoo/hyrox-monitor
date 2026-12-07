@@ -63,7 +63,8 @@ def save_state(state):
 def click_text(page, text, timeout=20000):
     """Click en el primer elemento VISIBLE con ese texto (pagina e iframes)."""
     import time
-    pattern = re.compile(rf"^\s*{re.escape(text)}\s*$", re.I)
+    alts = "|".join(re.escape(t) for t in text.split("|"))
+    pattern = re.compile(rf"^\s*(?:{alts})\s*$", re.I)
     t0 = time.time()
     while time.time() - t0 < timeout / 1000:
         for frame in page.frames:
@@ -99,10 +100,10 @@ def check():
         page = ctx.new_page()
         try:
             page.goto(URL, wait_until="networkidle", timeout=60000)
-            click_text(page, "Buy tickets")
-            click_text(page, "Singles")
+            click_text(page, "Buy tickets|Comprar tickets|Comprar boletos|Comprar entradas")
+            click_text(page, "Singles|Individual|Individuales")
             click_text(page, "Open")
-            click_text(page, "Men")
+            click_text(page, "Men|Hombres|Hombre|Varonil")
             page.wait_for_timeout(3000)
             text = body_text(page)
             Path("last_page.txt").write_text(text)
@@ -129,7 +130,8 @@ def check():
         # bloque anterior. Revisamos el bloque previo.
         idx = blocks.index(block)
         prev_tail = blocks[idx - 1][-60:] if idx > 0 else ""
-        sold_out = "SOLD OUT" in prev_tail.upper() or "SOLD OUT" in block[:80].upper()
+        zone = (prev_tail + " " + block[:80]).upper()
+        sold_out = any(w in zone for w in ("SOLD OUT", "AGOTADO"))
         results[day] = not sold_out
     return results
 
