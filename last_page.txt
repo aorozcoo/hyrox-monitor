@@ -129,7 +129,6 @@ Support
 (opens in a new tab)
 Checkout modal for buying tickets
 
-
 HYROX Guadalajara | Season 26/27
 03/19/2027 until 03/21/2027
 Select tickets
@@ -186,5 +185,6 @@ Data privacy policy of the organizer
 (opens in a new tab)
 Terms and conditions of the organizer
 (opens in a new tab)
+
 
 
