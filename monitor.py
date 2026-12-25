@@ -163,9 +163,10 @@ def main():
             log(f"No se encontro la tarjeta de {day}; revisa last_page.txt")
             continue
         was = state.get(day)
-        if available and was != "available":
+        if available:
+            # Avisa en cada revision mientras siga abierto (alarma repetida)
             notify(
-                f"Hyrox GDL: se abrio {day}!",
+                f"Hyrox GDL: {day} DISPONIBLE" + ("" if was != "available" else " (sigue abierto)"),
                 f"HYROX MEN | {day} ya no esta SOLD OUT. Entra ahora y compra.",
             )
         state[day] = "available" if available else "sold_out"
